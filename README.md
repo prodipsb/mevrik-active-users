@@ -6,7 +6,7 @@ Needs Python 3.9 or newer and nothing else.
     python3 server.py          # real data
     python3 server.py --demo   # made-up data, no API key needed
 
-Open http://localhost:8765, then **Connection settings**, and paste the API keys.
+Open http://localhost:8000, then **Connection settings**, and paste the API keys.
 The main server and the WhatsApp server can have different keys.
 
 ## Settings
@@ -26,9 +26,9 @@ To keep keys out of the file, set `MEVRIK_MAIN_API_KEY` and `MEVRIK_WHATSAPP_API
 
 ## User counts API
 
-`GET http://localhost:8765/api/v1/mevrik/active-users` returns, for each of the six apps and overall:
-`in_service`, `on_break`, `total` (every status except `agent_offline`; users with no status are not counted) and `all_users` (everyone).
-`statuses` gives the number of users in each status, including `agent_offline`.
+`GET http://localhost:8000/api/v1/mevrik/active-users` returns, for each of the six apps and overall:
+`in_service`, `on_break`, `total` and `statuses`. Active users are `agent_online`, `agent_present`
+and `agent_on_hold`; `total` is the three together. Users in any other status are not returned.
 Add `?app_id=` for one app, with the same values as the Excel export.
 
 It reports the last data fetched and does not fetch by itself, so turn on a schedule to keep it current.
@@ -37,7 +37,7 @@ It only accepts requests from this computer.
 
 ## Excel export
 
-`GET http://localhost:8765/api/v1/mevrik/active-user-export` downloads users in every status except logged out (`agent_offline`),
+`GET http://localhost:8000/api/v1/mevrik/active-user-export` downloads active users (`agent_online`, `agent_present`, `agent_on_hold`),
 with the columns Username, Status and App. A user in several apps has one row for each.
 Add `?app_id=` for one app: `1` Live Chat, `2` Social Media, `3` Chatbot, `4` Email, `17` Signline, `whatsapp` WhatsApp.
 A second sheet, Summary, counts the users of each app in each status.

@@ -61,7 +61,7 @@ main > * { min-width: 0; }
 h1 { margin: 0; }
 #problems:empty { display: none; }
 .problem { background: var(--bad-wash); border-radius: 6px; padding: 10px 14px; margin-bottom: 6px; }
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .card { text-align: left; padding: 14px 16px; }
 .card .value { display: block; font-size: 32px; font-weight: 650; line-height: 1.2; margin-top: 4px; }
 .card.total { background: var(--plane); }

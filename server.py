@@ -40,7 +40,7 @@ APPS = {
 SERVER_NAMES = {"main": "Main server", "whatsapp": "WhatsApp server"}
 KEY_ENV = {"main": "MEVRIK_MAIN_API_KEY", "whatsapp": "MEVRIK_WHATSAPP_API_KEY"}
 DEFAULTS = {
-    "port": 8765,
+    "port": 8000,
     "timeout_seconds": 20,
     "servers": {
         "main": {"base_url": "https://gpapi.mevrik.com:4203", "api_key": ""},
@@ -204,7 +204,10 @@ class Store:
     def latest(self):
         with self.lock:
             rows = self.db.execute("SELECT app, fetched, users FROM latest").fetchall()
-        return {r[0]: {"fetched": r[1], "users": json.loads(r[2])} for r in rows}
+        # Only active users are ever served: not on a break request, stopped or logged out.
+        return {r[0]: {"fetched": r[1],
+                       "users": [u for u in json.loads(r[2]) if u.get("status") in ACTIVE_STATUSES]}
+                for r in rows}
 
 
 # ---------- Mevrik API ----------
@@ -363,20 +366,14 @@ class Runner:
 
 # ---------- summary ----------
 
-# Every status except agent_offline. Users with no status are not counted either.
-ACTIVE_STATUSES = ("agent_online", "agent_present", "agent_break_request", "agent_on_hold", "agent_not_present")
+# Who counts as an active user. Everyone else is left out of the API, export and dashboard.
+ACTIVE_STATUSES = ("agent_online", "agent_present", "agent_on_hold")
 
 
 def count_users(users):
-    # Every status is listed, even at zero.
-    statuses = dict.fromkeys(ACTIVE_STATUSES + ("agent_offline",), 0)
-    for u in users:
-        status = u.get("status")
-        if status:
-            statuses[status] = statuses.get(status, 0) + 1
-    present = sum(u.get("status") == "agent_present" for u in users)
-    on_break = sum(u.get("status") == "agent_on_hold" for u in users)
-    return {"in_service": present, "on_break": on_break, "total": sum(u.get("status") in ACTIVE_STATUSES for u in users), "all_users": len(users), "statuses": statuses}
+    statuses = {s: sum(u.get("status") == s for u in users) for s in ACTIVE_STATUSES}
+    present, on_break = statuses["agent_present"], statuses["agent_on_hold"]
+    return {"in_service": present, "on_break": on_break, "total": sum(statuses.values()), "statuses": statuses}
 
 
 def summarise(enabled, latest, last_results):

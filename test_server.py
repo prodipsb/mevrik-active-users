@@ -69,11 +69,11 @@ class SummaryTests(unittest.TestCase):
                   "social": data((1, "agent_present"), (3, "agent_not_present"))}
         out = server.summarise(list(server.APPS), latest, {})
         statuses = out["overall"].pop("statuses")
-        self.assertEqual(out["overall"], {"in_service": 1, "on_break": 1, "total": 3, "all_users": 3})
-        self.assertEqual((statuses["agent_not_present"], statuses["agent_offline"], sum(statuses.values())), (1, 0, 3))
+        self.assertEqual(out["overall"], {"in_service": 1, "on_break": 1, "total": 2})
+        self.assertEqual(sorted(statuses), sorted(server.ACTIVE_STATUSES))
         self.assertEqual(len(out["services"]), 6)
-        statuses = server.ACTIVE_STATUSES + ("agent_offline", None)
-        self.assertEqual(server.count_users([{"status": s} for s in statuses])["total"], 5)
+        statuses = server.ACTIVE_STATUSES + ("agent_break_request", "agent_not_present", "agent_offline", None)
+        self.assertEqual(server.count_users([{"status": s} for s in statuses])["total"], 3)
         self.assertIsNone(out["services"][0]["total"])
 
 
@@ -92,7 +92,7 @@ class ExcelTests(unittest.TestCase):
         rows = server.user_rows(["email"], {"email": {"users": users}})
         self.assertEqual([r[0] for r in rows[1:]], ["agent_present", "agent_on_hold"])
         latest = {"email": {"fetched": "t", "users": [dict(u, id=i) for i, u in enumerate(users)]}}
-        self.assertEqual(server.summary_rows(["email"], latest)[1:], [("Email", "4", 0, 1, 0, 1, 0, 2)])
+        self.assertEqual(server.summary_rows(["email"], latest)[1:], [("Email", "4", 0, 1, 1, 2)])
         self.assertEqual(server.export_app("app_id=17"), "signline")
         self.assertEqual(server.export_app("api_id=1"), "live_chat")
         self.assertIsNone(server.export_app(""))
@@ -126,9 +126,9 @@ class StorageTests(unittest.TestCase):
     def test_failed_fetch_keeps_old_data(self):
         store = server.Store(self.dir / "t.db")
         t = server.now()
-        store.save_run("manual", t, t, {"email": {"ok": True, "users": [{"id": 1}], "count": 1, "ms": 1}})
+        store.save_run("manual", t, t, {"email": {"ok": True, "users": [{"id": 1, "status": "agent_present"}, {"id": 2, "status": "agent_offline"}], "count": 2, "ms": 1}})
         store.save_run("schedule", t, t, {"email": {"ok": False, "error": "x", "ms": 1}})
-        self.assertEqual(store.latest()["email"]["users"], [{"id": 1}])
+        self.assertEqual(store.latest()["email"]["users"], [{"id": 1, "status": "agent_present"}])
         self.assertFalse(store.runs()[0]["results"]["email"]["ok"])
         store.db.close()
 

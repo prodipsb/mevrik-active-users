@@ -6,6 +6,9 @@ const STATUS = [
   ["agent_not_present", "Stopped service"], ["agent_offline", "Logged out"], ["none", "No status"],
 ];
 const LABEL = Object.fromEntries(STATUS);
+// Only active users are shown, the same three statuses the API's total counts.
+const ACTIVE = STATUS.filter(([s]) => ["agent_online", "agent_present", "agent_on_hold"].includes(s));
+const isActive = u => ACTIVE.some(([s]) => s === u.status);
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const COLUMNS = [
   ["name", "Name", u => (u.name || u.username).toLowerCase()],
@@ -83,7 +86,7 @@ function mergeUsers() {
       byId.set(id, { ...base, apps, key: id });
     }
   }
-  users = [...byId.values()];
+  users = [...byId.values()].filter(isActive);
 }
 
 function render() {
@@ -113,10 +116,11 @@ function renderHeadline() {
 }
 
 const GROUPS = {
-  total_active: ["Total (service + break)", u => ["agent_present", "agent_on_hold"].includes(u.status)],
+  total_active: ["Total active", isActive],
 };
 const hasStatus = (u, s) => GROUPS[s] ? GROUPS[s][1](u) : u.status === s;
-const CARDS = [["agent_present", "In service"], ["agent_on_hold", "On break"], ["total_active", "Total"]];
+const CARDS = [["agent_online", "Logged in, not started"], ["agent_present", "In service"],
+  ["agent_on_hold", "On break"], ["total_active", "Total"]];
 function renderCards() {
   $("cards").hidden = $("table-section").hidden;
   if (!$("cards").children.length) {
@@ -161,7 +165,7 @@ function setOptions(select, options) {
 }
 function renderFilters() {
   setOptions($("f-app"), [["", "All apps"], ...state.apps.filter(a => a.enabled).map(a => [a.id, a.name])]);
-  setOptions($("f-status"), [["", "All statuses"], ...STATUS, ...Object.entries(GROUPS).map(([k, g]) => [k, g[0]])]);
+  setOptions($("f-status"), [["", "All statuses"], ...ACTIVE, ...Object.entries(GROUPS).map(([k, g]) => [k, g[0]])]);
   setOptions($("f-group"), [["", "All workgroups"], ...[...new Set(users.flatMap(u => u.workgroups))].sort().map(g => [g, g])]);
 }
 function visible() {
