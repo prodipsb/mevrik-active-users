@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mevrik active users</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <strong class="brand">Mevrik active users</strong>
+  <span id="demo" class="demo" hidden>Demo data, not real users</span>
+  <button id="open-settings" type="button">Connection settings</button>
+</header>
+
+<div class="layout">
+  <aside class="rail" aria-label="Data fetching">
+    <section>
+      <button id="run" class="primary" type="button">Fetch now</button>
+      <p id="last" class="muted"></p>
+      <p id="next" class="muted"></p>
+    </section>
+
+    <form id="schedule">
+      <h2>Schedule</h2>
+      <div class="modes" role="radiogroup" aria-label="Schedule type">
+        <label><input type="radio" name="mode" value="off"><span>Off</span></label>
+        <label><input type="radio" name="mode" value="interval"><span>Repeat</span></label>
+        <label><input type="radio" name="mode" value="daily"><span>Set times</span></label>
+      </div>
+      <div id="interval-fields" class="fields">
+        <label>Every <input id="every" type="number" min="1" max="1440" step="1"> minutes</label>
+      </div>
+      <div id="daily-fields" class="fields">
+        <div id="times"></div>
+        <button id="add-time" type="button" class="quiet">Add a time</button>
+        <fieldset id="days"><legend>Days</legend></fieldset>
+        <p class="muted">Bangladesh time</p>
+      </div>
+      <button type="submit" id="save-schedule">Save schedule</button>
+      <p id="schedule-msg" class="msg" role="status"></p>
+    </form>
+
+    <section>
+      <h2>Recent fetches</h2>
+      <ol id="runs" class="runs"></ol>
+    </section>
+  </aside>
+
+  <main>
+    <h1 id="headline"></h1>
+    <div id="problems" role="status"></div>
+    <div id="cards" class="cards"></div>
+
+    <section id="table-section" aria-labelledby="table-title">
+      <h2 id="table-title">Users</h2>
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search name or username" aria-label="Search name or username">
+        <select id="f-app" aria-label="App"></select>
+        <select id="f-status" aria-label="Status"></select>
+        <select id="f-group" aria-label="Workgroup"></select>
+        <button id="clear" type="button" class="quiet">Clear filters</button>
+        <button id="csv" type="button">Download CSV</button>
+      </div>
+      <p id="count" class="muted" role="status"></p>
+      <div class="scroll"><table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <button id="more" type="button" hidden>Show more</button>
+    </section>
+  </main>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="settings-form">
+    <h2 id="settings-title">Connection settings</h2>
+    <div id="server-fields"></div>
+    <fieldset id="app-fields"><legend>Apps to fetch</legend></fieldset>
+    <p id="settings-msg" class="msg" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="cancel" class="quiet">Cancel</button>
+      <button type="submit" class="primary">Save settings</button>
+    </div>
+  </form>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>
